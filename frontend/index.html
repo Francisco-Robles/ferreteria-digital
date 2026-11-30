@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0b0d" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Sol. Express" />
+  <title>Solución Express</title>
+  <!-- "Agregar a pantalla principal" en el celular (sin service worker: siempre necesita la PC) -->
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/marca/apple-touch-icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Franja fina con los colores de pintura del flyer (fija, sin animación) -->
+  <div class="franja-pintura" aria-hidden="true"></div>
+  <div class="app">
+    <!-- Celular: barra de arriba con el logo (en la PC no se ve: el logo va en el menú) -->
+    <header class="barra-arriba"><img src="/marca/logo.webp" alt="Solución Express" class="barra-arriba-logo" /></header>
+    <aside class="sidebar">
+      <div class="marca">
+        <img src="/marca/logo.webp" alt="Solución Express" class="marca-logo" />
+        <div class="marca-rubros">Pinturería · Ferretería · Electricidad</div>
+      </div>
+      <nav id="nav">
+        <!-- Uso diario -->
+        <button class="nav-btn active" data-view="ventas">🛒 Ventas (Inicio)</button>
+        <button class="nav-btn" data-view="preciosVenta">🏷️ Precios de venta</button>
+        <button class="nav-btn" data-view="faltantes">📝 Faltantes</button>
+        <button class="nav-btn" data-view="productos">📦 Productos</button>
+        <button class="nav-btn" data-view="facturas">🧾 Facturas y pagos</button>
+        <button class="nav-btn" data-view="deudas">💳 Deudas</button>
+        <div class="nav-sep" role="separator" aria-hidden="true"></div>
+        <!-- Administración -->
+        <button class="nav-btn" data-view="clientes">👥 Clientes</button>
+        <button class="nav-btn" data-view="proveedores">🏭 Proveedores</button>
+        <button class="nav-btn" data-view="pedidos">📋 Pedidos</button>
+        <button class="nav-btn" data-view="historialPagos">💸 Historial de pagos</button>
+        <button class="nav-btn" data-view="importar">📥 Importar listas</button>
+        <button class="nav-btn" data-view="informes">📑 Informes de listas</button>
+        <button class="nav-btn" data-view="metricas">📊 Métricas</button>
+        <button class="nav-btn" data-view="celular">📱 Usar en el celular</button>
+      </nav>
+    </aside>
+    <!-- Celular: fondo oscuro detrás del menú "☰ Más" -->
+    <div id="menu-fondo" class="menu-fondo"></div>
+
+    <main id="content" class="content">
+      <!-- Las vistas se renderizan acá -->
+    </main>
+
+    <!-- Celular: barra fija abajo con lo de todos los días (en la PC no se ve) -->
+    <nav class="barra-movil" aria-label="Menú principal">
+      <button class="nav-btn bm-btn" data-view="ventas"><span>🛒</span>Inicio</button>
+      <button class="nav-btn bm-btn" data-view="preciosVenta"><span>🏷️</span>Precios</button>
+      <button class="nav-btn bm-btn" data-view="faltantes"><span>📝</span>Faltantes</button>
+      <button class="nav-btn bm-btn" data-view="productos"><span>📦</span>Productos</button>
+      <button class="nav-btn bm-btn" data-view="deudas"><span>💳</span>Deudas</button>
+      <button class="bm-btn" id="btn-mas" aria-label="Más secciones"><span>☰</span>Más</button>
+    </nav>
+  </div>
+
+  <!-- Modal genérico -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modal-title"></h2>
+        <button id="modal-close" class="icon-btn">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0b0d" />
+  <title>Solución Express · PIN</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/marca/apple-touch-icon.png" />
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center;
+      background: #0b0b0d url(/marca/salpicadura-abajo.webp) left bottom / 300px auto no-repeat; color: #ededed; font-family: "Segoe UI", system-ui, sans-serif; padding: 20px; }
+    .caja { width: 100%; max-width: 380px; background: #16161a; border: 1px solid #33333b; border-radius: 16px;
+      padding: 28px 22px; text-align: center; }
+    h1 { margin: 0 0 6px; font-size: 1.6rem; }
+    .logo { width: 230px; max-width: 80%; display: block; margin: 0 auto 4px; }
+    .rubros { color: #a1a1aa; font-size: .8rem; margin-bottom: 10px; }
+    p { color: #a1a1aa; margin: 8px 0 18px; font-size: 1.02rem; line-height: 1.4; }
+    input { width: 100%; font-size: 2rem; letter-spacing: .5em; text-align: center; padding: 14px 10px; min-height: 64px;
+      background: #212127; color: #fbe00b; border: 2px solid #33333b; border-radius: 12px; font-weight: 700; }
+    input:focus { outline: none; border-color: #fbe00b; }
+    button { width: 100%; margin-top: 16px; min-height: 56px; font-size: 1.2rem; font-weight: 700; border: none;
+      border-radius: 12px; background: #fbe00b; color: #111; cursor: pointer; }
+    button:disabled { opacity: .5; }
+    .error { color: #f87171; min-height: 1.4em; margin-top: 12px; font-size: 1rem; }
+    .bloqueado { font-size: 3rem; margin-bottom: 4px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="caja">
+    <div id="cargando">Cargando…</div>
+    <div id="pedir" class="hidden">
+      <img class="logo" src="/marca/logo.webp" alt="Solución Express" />
+      <div class="rubros">Pinturería · Ferretería · Electricidad</div>
+      <p>Ingresá el PIN para usar el sistema desde este celular.<br />Se pide una sola vez.</p>
+      <form id="form" autocomplete="off">
+        <input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off"
+               aria-label="PIN" placeholder="••••" enterkeyhint="go" />
+        <button id="entrar" type="submit">Entrar</button>
+      </form>
+      <div id="error" class="error"></div>
+    </div>
+    <div id="sin-pin" class="hidden">
+      <div class="bloqueado">🔒</div>
+      <h1>Acceso bloqueado</h1>
+      <p>Todavía no hay un PIN configurado. En la PC donde está el programa, entrá a
+        <strong>«📱 Usar en el celular»</strong> y poné un PIN de 4 a 6 números. Después volvé a abrir esta página.</p>
+      <button type="button" onclick="location.reload()">Reintentar</button>
+    </div>
+  </div>
+  <script>
+    const ir = () => { location.replace("/"); };
+    const pin = document.getElementById("pin");
+    const err = document.getElementById("error");
+    const btn = document.getElementById("entrar");
+    async function inicio() {
+      try {
+        const e = await (await fetch("/api/acceso/estado", { cache: "no-store" })).json();
+        if (e.autorizado) return ir();
+        document.getElementById("cargando").classList.add("hidden");
+        document.getElementById(e.pin_configurado ? "pedir" : "sin-pin").classList.remove("hidden");
+        if (e.pin_configurado) pin.focus();
+      } catch (x) {
+        document.getElementById("cargando").textContent = "No se pudo conectar con la PC. ¿Está prendida, con el programa abierto y en el mismo WiFi?";
+      }
+    }
+    pin.oninput = () => { pin.value = pin.value.replace(/\D/g, "").slice(0, 6); err.textContent = ""; };
+    document.getElementById("form").onsubmit = async (ev) => {
+      ev.preventDefault();
+      if (pin.value.length < 4) { err.textContent = "El PIN tiene de 4 a 6 números"; return; }
+      btn.disabled = true;
+      try {
+        const r = await fetch("/api/acceso/entrar", { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pin: pin.value }) });
+        if (r.ok) return ir();
+        let msg = "No se pudo entrar";
+        try { msg = (await r.json()).detail || msg; } catch (x) {}
+        err.textContent = msg; pin.value = ""; pin.focus();
+      } catch (x) {
+        err.textContent = "No se pudo conectar con la PC";
+      } finally { btn.disabled = false; }
+    };
+    inicio();
+  </script>
+</body>
+</html>
